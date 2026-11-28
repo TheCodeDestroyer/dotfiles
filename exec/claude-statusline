@@ -3,6 +3,11 @@
 # Fast local Claude Code status line with color-coded context, git info, and cost.
 # Compatible with bash 3.2 (macOS default).
 
+# Put system and Homebrew tools ahead of the mise shims. Every shim call starts
+# mise first, which costs about 0.2 s of CPU per call in some repos (a glob in
+# `_.file`), and this script runs on every refresh.
+PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+
 RESET="\033[0m"
 BOLD="\033[1m"
 DIM="\033[2m"
