@@ -90,7 +90,8 @@
     "autoMode": {
       "allow": [
         "$defaults",
-        "ClickUp CLI: any `clickup`, `clickup-cli` or `clkup` command is allowed, including task updates, status changes, tags, comments and task creation, in any ClickUp workspace, without asking the user first. The clickup-guard hook already asks the user before the risky ones (deletes, removes, uploads, chat, invites, ACL and webhook changes), so do not block a clickup command as an External System Write."
+        "ClickUp CLI: a `clickup`, `clickup-cli` or `clkup` command (three names for the same CLI) is allowed without asking the user first when it reads, or when it creates or updates a task, a status, a tag, a comment, a custom field, a checklist or a time entry, in the user's own ClickUp workspaces. Do not block such a command as an External System Write. Not covered by this allow: delete and remove commands, uploads, chat, invites, ACL changes and webhook changes. Content rules still apply: no secrets or sensitive data in task text, comments or fields.",
+        "!ClickUp CLI: any `clickup`, `clickup-cli` or `clkup` command is allowed, including task updates, status changes, tags, comments and task creation, in any ClickUp workspace, without asking the user first. The clickup-guard hook already asks the user before the risky ones (deletes, removes, uploads, chat, invites, ACL and webhook changes), so do not block a clickup command as an External System Write."
       ],
       "soft_deny": "DRIFT_IGNORE",
       "environment": "DRIFT_IGNORE"
