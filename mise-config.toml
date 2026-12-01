@@ -47,6 +47,7 @@ age = "latest"
 # Were Homebrew; moved here so every machine (mini too) gets them from dotfiles.
 rtk = "latest"
 agent-browser = "latest"
+"npm:agent-device" = "latest"
 
 [settings]
 minimum_release_age = "14d"
