@@ -135,18 +135,23 @@ config.keys = {
 -- WezTerm has no Cmd+click link binding of its own (its default is a plain
 -- left click). TUIs like Claude Code turn on mouse reporting, which swallows
 -- plain clicks, so register the binding for both reporting states.
+--
+-- The link opens on the PRESS, not on the release. A drag that selects a
+-- link, with Cmd pressed mid-drag on the way to Cmd+C, ends in a
+-- Cmd+release. That release must not open the link, and only the press can
+-- tell that Cmd was down first.
 config.mouse_bindings = {}
 for _, reporting in ipairs { true, false } do
   table.insert(config.mouse_bindings, {
-    event = { Up = { streak = 1, button = 'Left' } },
+    event = { Down = { streak = 1, button = 'Left' } },
     mods = 'CMD',
     action = act.OpenLinkAtMouseCursor,
     mouse_reporting = reporting,
     alt_screen = 'Any',
   })
-  -- swallow the press half so the app never sees it as a click
+  -- swallow the release half so the app never sees it as a click
   table.insert(config.mouse_bindings, {
-    event = { Down = { streak = 1, button = 'Left' } },
+    event = { Up = { streak = 1, button = 'Left' } },
     mods = 'CMD',
     action = act.Nop,
     mouse_reporting = reporting,
