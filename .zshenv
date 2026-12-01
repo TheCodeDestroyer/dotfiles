@@ -30,7 +30,6 @@ export ZSH_PLUGINS_ALIAS_TIPS_EXCLUDES="g st y"
 export ZSH_PLUGINS_ALIAS_TIPS_TEXT="You should use: "
 
 ## Secrets
-export NPM_AUTH_TOKEN="op://private/npm/auth/token"
 export NPM_USERNAME="op://private/npm/username"
 export NPM_EMAIL="op://private/npm/username"
 export DOCKER_USERNAME="op://private/docker/username"
