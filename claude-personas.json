@@ -7,7 +7,7 @@
       "instructions": "This session is for writing and reviewing code. For browser checks use agent-browser.",
       "color": "cyan",
       "mcp": {
-        "allow": ["plugin:context7:context7", "claude.ai Claude Docs"]
+        "allow": ["plugin:context7:context7", "claude.ai Claude Docs", "claude-artifacts"]
       },
       "skills": {
         "deny": [
@@ -29,7 +29,7 @@
       "instructions": "This session is for UI and visual design. Make several options as prototypes or vitrine proposals and compare them before building one. Use agent-browser to look at the running app and take screenshots.",
       "color": "yellow",
       "mcp": {
-        "allow": ["plugin:context7:context7"]
+        "allow": ["plugin:context7:context7", "claude.ai Claude Docs", "claude-artifacts"]
       },
       "skills": {
         "allow": [
@@ -59,7 +59,7 @@
       "instructions": "This session is for thinking through ideas and writing plans or documents. Do not edit code unless asked.",
       "color": "magenta",
       "mcp": {
-        "allow": ["claude.ai Claude Docs"]
+        "allow": ["claude.ai Claude Docs", "claude-artifacts"]
       },
       "skills": {
         "allow": [
@@ -89,7 +89,7 @@
       "instructions": "This session is for testing a running app. Use agent-browser only, no other browser tools. For each issue record the URL, steps, expected and actual result, and a screenshot path. Do not change code unless asked.",
       "color": "red",
       "mcp": {
-        "allow": []
+        "allow": ["claude.ai Claude Docs", "claude-artifacts"]
       },
       "skills": {
         "allow": [
