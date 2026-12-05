@@ -146,11 +146,45 @@ fi
 add $L_GIT "$git_seg"
 
 # Context
+# used_percentage is measured against the auto-compact window (400k by default on
+# 1M models), or against context_window_size when auto-compact is off. The input
+# does not give that window, so derive it from the whole-number percent.
+#   - The percent p puts the window in a range: tokens*100/(p±0.5).
+#   - Pick the only round number in that range (100k, then 50k, 10k, 1k steps).
+#   - Cache it per session while it stays in range, as low percents are vague.
+#   - With no single match, show no denominator rather than a guess.
+# Sets win; leaves it empty when there is no single match.
+context_window() {
+  local tokens="$1" pct="$2" max="$3" cache="$4"
+  win=""
+  [ "$pct" -gt 0 ] && [ "$tokens" -gt 0 ] || return
+  local lo=$(( tokens * 200 / (2 * pct + 1) ))
+  local hi=$(( tokens * 200 / (2 * pct - 1) ))
+  local cached=""
+  { read -r cached < "$cache"; } 2>/dev/null
+  if [[ "$cached" =~ ^[0-9]+$ ]] && [ "$cached" -ge "$lo" ] && [ "$cached" -le "$hi" ]; then
+    win="$cached"; return
+  fi
+  local step first last
+  for step in 100000 50000 10000 1000; do
+    first=$(( (lo + step - 1) / step * step ))
+    last=$(( hi / step * step ))
+    [ "$last" -gt "$max" ] && last="$max"
+    [ "$last" -lt "$first" ] && continue
+    [ "$last" -gt "$first" ] && return
+    win="$first"; break
+  done
+  [ -n "$win" ] && [ -n "$cache" ] || return
+  [ -d "${cache%/*}" ] || mkdir -p "${cache%/*}"
+  echo "$win" > "$cache"
+}
+
 tokens_fmt=$(format_tokens "$total_input" "0")
-ctx_fmt=$(format_tokens "$ctx_size" "1")
 ctx_color="$BRIGHT_GREEN"
 if [ -n "$used_pct" ]; then
   pct_int=$(printf "%.0f" "$used_pct" 2>/dev/null || echo 0)
+  context_window "$total_input" "$pct_int" "$ctx_size" \
+    "${session_id:+${TMPDIR:-/tmp}/claude-statusline/${session_id}.window}"
   if   [ "$pct_int" -ge 85 ]; then ctx_color="$BRIGHT_RED"
   elif [ "$pct_int" -ge 70 ]; then ctx_color="$BRIGHT_YELLOW"
   elif [ "$pct_int" -ge 50 ]; then ctx_color="$YELLOW"
@@ -159,8 +193,10 @@ if [ -n "$used_pct" ]; then
   ctx_pct_str=$(printf "%g%%" "$used_pct")
 else
   ctx_pct_str="0%"
+  win="$ctx_size"
 fi
-add $L_CONTEXT "${ctx_color}${tokens_fmt}/${ctx_fmt} (${ctx_pct_str})${RESET}"
+[ -n "$win" ] && tokens_fmt+="/$(format_tokens "$win" "1")"
+add $L_CONTEXT "${ctx_color}${tokens_fmt} (${ctx_pct_str})${RESET}"
 
 # 5h rate limit
 rate_seg=""
