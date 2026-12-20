@@ -29,6 +29,9 @@ export ZSH_CACHE_DIR="${HOME}/.zsh_cache"
 export ZSH_PLUGINS_ALIAS_TIPS_EXCLUDES="g st y"
 export ZSH_PLUGINS_ALIAS_TIPS_TEXT="You should use: "
 
+### Claude
+export CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1
+
 ## Secrets
 export NPM_USERNAME="op://private/npm/username"
 export NPM_EMAIL="op://private/npm/username"
