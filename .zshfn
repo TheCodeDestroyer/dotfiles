@@ -73,3 +73,16 @@ function pm
   # Fallback to pnpm if no lockfile is found anywhere in the tree
   command pnpm "$@"
 }
+
+# CLAUDE
+
+# Start Claude Code on the work login from any folder. The token comes from ~/Work/spartan/mise.local.toml.
+function claude-work {
+  local token
+  token="$(mise -C ~/Work/spartan env --json | jq -r '.CLAUDE_CODE_OAUTH_TOKEN // empty')"
+  if [[ -z "$token" ]]; then
+    echo "claude-work: no work token found in ~/Work/spartan" >&2
+    return 1
+  fi
+  CLAUDE_CODE_OAUTH_TOKEN="$token" CLAUDE_PERSONA_LOGIN=work command claude "$@"
+}
