@@ -46,7 +46,10 @@
           "dataviz",
           "agent-browser",
           "react:patterns",
-          "persona:setup"
+          "persona:setup",
+          "git:commit",
+          "git:push",
+          "vitrine:proposal-authoring"
         ],
         "quiet": ["gideon:mark-valuable-session"]
       },
