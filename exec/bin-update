@@ -36,7 +36,10 @@ echo "Updating repo..."
 # the pull. A clone writes core.filemode = true into .git/config, which beats
 # the global .gitconfig, so it has to be set here.
 git config core.fileMode false
-git pull --rebase
+# A failed pull does not stop the linking below, but the script must exit
+# non-zero at the end: the mini runs it unattended.
+PULL_FAILED=0
+git pull --rebase || PULL_FAILED=1
 
 echo "Adding executable privilige to scripts..."
 chmod +x ~/bin/exec/*
@@ -110,4 +113,10 @@ then
     sed -i "" "s/{{GPG_EXECUTABLE}}/"$GPG_EXECUTABLE_NAME"/g" ~/.gitconfig && echo "GPG executable updated"
 else
     sed -i "s/{{GPG_EXECUTABLE}}/"$GPG_EXECUTABLE_NAME"/g" ~/.gitconfig && echo "GPG executable updated: $GPG_EXECUTABLE_NAME"
+fi
+
+if [[ $PULL_FAILED = 1 ]]
+then
+    echo "error: could not pull ~/bin (see the git error above), so these configs can be old." >&2
+    exit 1
 fi
