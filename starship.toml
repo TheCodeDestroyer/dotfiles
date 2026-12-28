@@ -22,7 +22,7 @@
 # left-packing buys headroom, not immunity -- a stale render still wraps once it
 # outgrows the pane, so keep line 1 inside the ~66 columns above.
 format = """
-$os$directory$git_branch$git_status$status$cmd_duration$jobs$python$nodejs$bun$deno$golang$rust$kubernetes$aws$time
+$os$hostname$directory$git_branch$git_status$status$cmd_duration$jobs$python$nodejs$bun$deno$golang$rust$kubernetes$aws$time
 $character"""
 
 add_newline = false
@@ -34,6 +34,14 @@ style = ""
 # Private Use Area codepoint (Nerd Font). If this ever renders as a blank, it
 # got stripped in transit -- it is U+F302, not a space.
 Macos = " "
+
+# Shows only in an SSH session, so a remote prompt is never mistaken for a
+# local one. The name is read at runtime; keep real hostnames out of this file,
+# the repo is public. It adds the name's length + 1 to line 1 (see budget above).
+[hostname]
+ssh_only = true
+style = "bold red"
+format = "[$hostname]($style) "
 
 [directory]
 style = "blue"
