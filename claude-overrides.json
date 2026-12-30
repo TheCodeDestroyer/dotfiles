@@ -141,6 +141,7 @@
       "skill-creator@claude-plugins-official",
       "typescript-lsp@claude-plugins-official",
       "pyright-lsp@claude-plugins-official",
+      "swift-lsp@claude-plugins-official",
       "security-guidance@claude-plugins-official",
       "context7@context7-marketplace",
       "vitrine@spartan-plugins",
