@@ -62,8 +62,10 @@
       ]
     },
     "skillOverrides": {
-      "mcp2cli": "user-invocable-only"
+      "mcp2cli": "user-invocable-only",
+      "clerk-cli": "name-only"
     },
+    "bashOutputMaxChars": 10000,
     "worktree": {
       "bgIsolation": "worktree"
     },

@@ -19,9 +19,26 @@
           "color-expert",
           "figma",
           "design-taste-frontend",
-          "hallmark"
+          "hallmark",
+          "plugin-authoring",
+          "update-config",
+          "loop",
+          "init",
+          "fewer-permission-prompts"
         ],
-        "quiet": ["gideon:mark-valuable-session"]
+        "quiet": [
+          "gideon:mark-valuable-session",
+          "skill-creator:skill-creator",
+          "persona:setup",
+          "claude-api",
+          "dataviz",
+          "ship-local",
+          "steward",
+          "schedule",
+          "keybindings-help",
+          "claude-approvals",
+          "eval-builder"
+        ]
       }
     },
     "design": {
