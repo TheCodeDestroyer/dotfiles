@@ -46,7 +46,8 @@
         "LSP",
         "Skill",
         "WebSearch",
-        "mcp__plugin_context7_context7__*",
+        "mcp__context7__*",
+        "!mcp__plugin_context7_context7__*",
         "!mcp__plugin_context7-plugin_context7__*",
         "!mcp__plugin_context7__*"
       ],
@@ -100,7 +101,13 @@
     }
   },
   "config": {
-    "copyOnSelect": false
+    "copyOnSelect": false,
+    "mcpServers": {
+      "context7": {
+        "type": "http",
+        "url": "https://mcp.context7.com/mcp"
+      }
+    }
   },
   "seed": {
     "extraKnownMarketplaces": {
@@ -114,12 +121,6 @@
         "source": {
           "source": "github",
           "repo": "TheCodeDestroyer/claude-code-plugins"
-        }
-      },
-      "context7-marketplace": {
-        "source": {
-          "source": "github",
-          "repo": "upstash/context7"
         }
       },
       "spartan-plugins": {
@@ -145,7 +146,6 @@
       "pyright-lsp@claude-plugins-official",
       "swift-lsp@claude-plugins-official",
       "security-guidance@claude-plugins-official",
-      "context7@context7-marketplace",
       "vitrine@spartan-plugins",
       "convex@spartan-plugins",
       "corvus@spartan-plugins",
