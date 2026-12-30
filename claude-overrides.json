@@ -62,7 +62,7 @@
       ]
     },
     "skillOverrides": {
-      "build-dark-factory": "user-invocable-only"
+      "mcp2cli": "user-invocable-only"
     },
     "worktree": {
       "bgIsolation": "worktree"
