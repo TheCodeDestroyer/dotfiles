@@ -198,10 +198,14 @@ def install_missing(root, doc=None):
 
 def install_missing_skills():
     """Sync the global `skills` set with skills.json ({name: source}) in this
-    repo: install what it lists but this machine lacks, then add what this
-    machine has but it lacks. Not the lock itself: `skills` rewrites hashes and
-    timestamps in the lock on every install or update, which would leave the
-    repo dirty on every machine. Removing a skill means deleting it here too."""
+    repo: remove what it sets to null, install what it lists but this machine
+    lacks, then add what this machine has but it lacks. Not the lock itself:
+    `skills` rewrites hashes and timestamps in the lock on every install or
+    update, which would leave the repo dirty on every machine.
+
+    To remove a skill everywhere, set it to null here. A deleted line does not
+    do it: a machine that still has the skill would add the line back.
+    link_skills then clears the links the removal leaves in the config roots."""
     lock = os.path.expanduser("~/.agents/.skill-lock.json")
     try:
         with open(SKILLS_LIST_FILE) as f:
@@ -215,6 +219,16 @@ def install_missing_skills():
         local = {}
 
     for name, source in sorted(wanted.items()):
+        if source is None:
+            if name not in local:
+                continue
+            rc = subprocess.run(
+                ["npx", "--yes", "skills", "remove", name, "-g", "-y"],
+                stdin=subprocess.DEVNULL, capture_output=True, timeout=300,
+            ).returncode
+            print(f"  Removed skill {name}" if rc == 0
+                  else f"  Remove skill {name} failed: rc={rc}")
+            continue
         if name in local and os.path.isdir(os.path.join(SKILLS_DIR, name)):
             continue
         # codex reads ~/.agents/skills itself, so naming it makes `skills` keep

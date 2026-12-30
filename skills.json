@@ -1,6 +1,9 @@
 {
   "agent-browser": "vercel-labs/agent-browser",
+  "build-dark-factory": null,
   "clerk-cli": "clerk/skills",
+  "clerk-nextjs-patterns": null,
+  "clerk-setup": null,
   "code-structure": "michaelshimeles/skills",
   "codebase-design": "mattpocock/skills",
   "color-expert": "meodai/skill.color-expert",
@@ -12,6 +15,7 @@
   "hallmark": "Nutlope/hallmark",
   "improve-codebase-architecture": "mattpocock/skills",
   "mcp2cli": "knowsuchagency/mcp2cli",
+  "opensrc": null,
   "prototype": "mattpocock/skills",
   "research": "mattpocock/skills",
   "retro": "mattpocock/skills",
