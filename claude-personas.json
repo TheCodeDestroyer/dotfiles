@@ -39,6 +39,9 @@
           "claude-approvals",
           "eval-builder"
         ]
+      },
+      "agents": {
+        "deny": ["vitrine:proposal-author"]
       }
     },
     "design": {
