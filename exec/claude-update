@@ -198,7 +198,8 @@ def install_missing(root, doc=None):
     if wanted is None:
         wanted = sorted(settings.get("enabledPlugins") or {})
     installed, added = list_plugins(root), False
-    have = {inst.id for inst in installed}
+    # A project or local install works in one folder only, so it does not count.
+    have = {inst.id for inst in installed if not inst.project}
     for pid in wanted:
         if pid in have:
             continue
