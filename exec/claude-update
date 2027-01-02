@@ -41,18 +41,19 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
+from typing import NamedTuple
 
 DEFAULT_ROOT = os.path.expanduser("~/.claude")
 
 
-def sh(cmd, root=None, timeout=600):
+def sh(cmd, root=None, timeout=600, cwd=None):
     """Run a command; return (returncode, stdout, stderr)."""
     env = dict(os.environ)
     if root:
         env["CLAUDE_CONFIG_DIR"] = root
     try:
         p = subprocess.run(
-            cmd, env=env, capture_output=True, text=True, timeout=timeout
+            cmd, env=env, capture_output=True, text=True, timeout=timeout, cwd=cwd
         )
         return p.returncode, p.stdout, p.stderr
     except subprocess.TimeoutExpired:
@@ -96,8 +97,21 @@ def config_roots():
     return [DEFAULT_ROOT] if found is None else list(found.values())
 
 
+class Install(NamedTuple):
+    """One install of a plugin. One plugin can be installed at several scopes,
+    each with its own pinned version, so the id alone is not a key. `project`
+    is "" for an install that belongs to no project."""
+    id: str
+    scope: str
+    project: str
+
+    @property
+    def where(self):
+        return f"{self.scope}: {self.project}" if self.project else self.scope
+
+
 def list_plugins(root):
-    """Return {id: {"version": str, "scope": str}} for installed plugins."""
+    """Return {Install: version} for installed plugins."""
     rc, out, _ = sh(["claude", "plugin", "list", "--json"], root=root, timeout=120)
     if rc != 0 or not out.strip():
         return {}
@@ -106,7 +120,8 @@ def list_plugins(root):
     except json.JSONDecodeError:
         return {}
     return {
-        p["id"]: {"version": p.get("version", "?"), "scope": p.get("scope", "user")}
+        Install(p["id"], p.get("scope", "user"), p.get("projectPath") or ""):
+            p.get("version", "?")
         for p in items
         if isinstance(p, dict) and "id" in p
     }
@@ -183,8 +198,9 @@ def install_missing(root, doc=None):
     if wanted is None:
         wanted = sorted(settings.get("enabledPlugins") or {})
     installed, added = list_plugins(root), False
+    have = {inst.id for inst in installed}
     for pid in wanted:
-        if pid in installed:
+        if pid in have:
             continue
         rc, _, err = sh(["claude", "plugin", "install", pid, "--scope", "user"],
                         root=root, timeout=300)
@@ -303,12 +319,15 @@ def refresh_marketplace(root, name):
 UPDATE_SCOPES = {"user", "project", "local", "managed"}
 
 
-def update_plugin(root, pid, scope):
-    """Update one plugin; return (new_version_or_None, error_or_None)."""
+def update_plugin(root, inst):
+    """Update one install of a plugin; return (new_version_or_None,
+    error_or_None). Runs in the install's project folder, if it has one,
+    because `plugin update` finds a project install by the current folder."""
     rc, out, err = sh(
-        ["claude", "plugin", "update", pid, "--scope", scope, "--json"],
+        ["claude", "plugin", "update", inst.id, "--scope", inst.scope, "--json"],
         root=root,
         timeout=300,
+        cwd=inst.project or None,
     )
     result = last_json(out)
     if rc != 0:
@@ -347,20 +366,19 @@ def update_roots(roots, doc):
     # Only these scopes take `plugin update`. Others, such as "synced" (plugins
     # the claude.ai account syncs in), are kept up to date by their source.
     started = time.monotonic()
-    jobs = [(root, pid, info["scope"])
-            for root in homes for pid, info in sorted(before[root].items())
-            if info["scope"] in UPDATE_SCOPES]
+    jobs = [(root, inst) for root in homes for inst in sorted(before[root])
+            if inst.scope in UPDATE_SCOPES]
     print(f"\nUpdating {len(jobs)} plugins in {len(homes)} homes...")
     results = dict(zip(jobs, run_all(jobs, update_plugin)))
     after = dict(zip(homes, run_all([(r,) for r in homes], list_plugins)))
 
-    lost = [job for job, (new, _) in results.items()
-            if new and after[job[0]].get(job[1], {}).get("version") != new]
+    lost = [(root, inst) for (root, inst), (new, _) in results.items()
+            if new and after[root].get(inst) != new]
     if lost:
         print(f"  Repairing {len(lost)} lost version changes...")
         for job in lost:
             results[job] = update_plugin(*job)
-        for root in {job[0] for job in lost}:
+        for root in {root for root, _ in lost}:
             after[root] = list_plugins(root)
     print(f"  done in {time.monotonic() - started:.0f}s")
 
@@ -375,7 +393,7 @@ def update_roots(roots, doc):
     for root in homes:
         print(f"\n=== {root} ===")
         report_versions(before[root], after[root],
-                        {pid: err for (r, pid, _), (_, err) in results.items()
+                        {inst: err for (r, inst), (_, err) in results.items()
                          if r == root and err},
                         repairs[root])
 
@@ -556,24 +574,23 @@ def report_versions(before, after, failures, repairs=()):
         print("  No installed plugins found.")
         return
     changed = [
-        (pid, before[pid]["version"], after.get(pid, {}).get("version", "?"),
-         before[pid]["scope"])
-        for pid in sorted(before)
-        if before[pid]["version"] != after.get(pid, {}).get("version", before[pid]["version"])
+        (inst, old, after[inst])
+        for inst, old in sorted(before.items())
+        if after.get(inst, old) != old
     ]
 
     if changed:
-        width = max(len(c[0]) for c in changed)
+        width = max(len(inst.id) for inst, _, _ in changed)
         print("  Version changes (apply on restart):")
-        for pid, old, new, scope in changed:
-            print(f"    {pid:<{width}}  {old} -> {new}  ({scope})")
+        for inst, old, new in changed:
+            print(f"    {inst.id:<{width}}  {old} -> {new}  ({inst.where})")
     else:
         print("  All plugins already at latest pinned version.")
 
     if failures:
         print("  Update failures:")
-        for pid, msg in sorted(failures.items()):
-            print(f"    {pid}: {msg}")
+        for inst, msg in sorted(failures.items()):
+            print(f"    {inst.id} ({inst.where}): {msg}")
 
 
 # --- Claude Code overrides --------------------------------------------------
