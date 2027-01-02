@@ -366,9 +366,10 @@ def update_roots(roots, doc):
 
     # Only these scopes take `plugin update`. Others, such as "synced" (plugins
     # the claude.ai account syncs in), are kept up to date by their source.
+    # "@builtin" plugins come with Claude Code, and `plugin update` rejects them.
     started = time.monotonic()
     jobs = [(root, inst) for root in homes for inst in sorted(before[root])
-            if inst.scope in UPDATE_SCOPES]
+            if inst.scope in UPDATE_SCOPES and not inst.id.endswith("@builtin")]
     print(f"\nUpdating {len(jobs)} plugins in {len(homes)} homes...")
     results = dict(zip(jobs, run_all(jobs, update_plugin)))
     after = dict(zip(homes, run_all([(r,) for r in homes], list_plugins)))
